@@ -1,5 +1,4 @@
-
-import type { Provider } from "../types";
+﻿import type { Provider } from "../types";
 import type { ModelPricing } from "./costCalculator";
 
 export interface ModelCatalogEntry extends ModelPricing {
@@ -11,10 +10,52 @@ export interface ModelCatalogEntry extends ModelPricing {
 }
 
 export const MODEL_PRICING: ModelCatalogEntry[] = [
-  // Anthropic
+  // OpenAI — standard API pricing
+  {
+    provider: "OpenAI",
+    model: "gpt-6.3-astra",
+    inputPricePerMillion: 8,
+    outputPricePerMillion: 40,
+    source: "https://developers.openai.com/api/docs/pricing",
+    checkedAt: "2026-12-16",
+  },
+  {
+    provider: "OpenAI",
+    model: "gpt-6.2-sol",
+    inputPricePerMillion: 2,
+    outputPricePerMillion: 10,
+    source: "https://developers.openai.com/api/docs/pricing",
+    checkedAt: "2026-12-16",
+  },
+  {
+    provider: "OpenAI",
+    model: "gpt-6.1-terra",
+    inputPricePerMillion: 1,
+    outputPricePerMillion: 5,
+    source: "https://developers.openai.com/api/docs/pricing",
+    checkedAt: "2026-12-16",
+  },
+  {
+    provider: "OpenAI",
+    model: "gpt-6-luna",
+    inputPricePerMillion: 0.1,
+    outputPricePerMillion: 0.5,
+    source: "https://developers.openai.com/api/docs/pricing",
+    checkedAt: "2026-12-16",
+  },
+
+  // Anthropic — standard API pricing
   {
     provider: "Anthropic",
-    model: "Claude Opus 5.5",
+    model: "claude-fable-5-2",
+    inputPricePerMillion: 8,
+    outputPricePerMillion: 40,
+    source: "https://platform.claude.com/docs/en/about-claude/pricing",
+    checkedAt: "2026-12-16",
+  },
+  {
+    provider: "Anthropic",
+    model: "claude-opus-5-5",
     inputPricePerMillion: 4,
     outputPricePerMillion: 20,
     source: "https://platform.claude.com/docs/en/about-claude/pricing",
@@ -22,42 +63,24 @@ export const MODEL_PRICING: ModelCatalogEntry[] = [
   },
   {
     provider: "Anthropic",
-    model: "Claude Sonnet 5.5",
+    model: "claude-sonnet-5-5",
     inputPricePerMillion: 2,
     outputPricePerMillion: 10,
     source: "https://platform.claude.com/docs/en/about-claude/pricing",
     checkedAt: "2026-12-16",
   },
-  {
-    provider: "Anthropic",
-    model: "Claude Haiku 5.5",
-    inputPricePerMillion: 0.1,
-    outputPricePerMillion: 0.5,
-    source: "https://platform.claude.com/docs/en/about-claude/pricing",
-    checkedAt: "2026-12-16",
-    pricingNote: "Base rate for prompts up to 100,000 tokens.",
-  },
 
-  // Google Gemini
+  // Mistral — standard API pricing
   {
-    provider: "Google Gemini",
-    model: "gemini-3.8-flash",
-    inputPricePerMillion: 0.75,
-    outputPricePerMillion: 3.75,
-    source: "https://ai.google.dev/gemini-api/docs/pricing",
-    checkedAt: "2026-12-16",
-    pricingNote: "Prices effective through December 31, 2026.",
-  },
-  {
-    provider: "Google Gemini",
-    model: "gemini-3.5-flash-lite",
-    inputPricePerMillion: 0.3,
-    outputPricePerMillion: 2.5,
-    source: "https://ai.google.dev/gemini-api/docs/pricing",
+    provider: "Mistral",
+    model: "mistral-large-4-0",
+    inputPricePerMillion: 0.7,
+    outputPricePerMillion: 2.1,
+    source: "https://docs.mistral.ai/inference/pricing",
     checkedAt: "2026-12-16",
   },
 
-  // DeepSeek
+  // DeepSeek — peak, cache-miss input pricing
   {
     provider: "DeepSeek",
     model: "deepseek-flash",
@@ -65,7 +88,7 @@ export const MODEL_PRICING: ModelCatalogEntry[] = [
     outputPricePerMillion: 1.2,
     source: "https://api-docs.deepseek.com/quick_start/pricing/",
     checkedAt: "2026-12-16",
-    pricingNote: "Peak rates; cache-hit pricing is not included.",
+    pricingNote: "Peak cache-miss input rate. Cache hits and off-peak rates are lower.",
   },
   {
     provider: "DeepSeek",
@@ -74,10 +97,10 @@ export const MODEL_PRICING: ModelCatalogEntry[] = [
     outputPricePerMillion: 3.96,
     source: "https://api-docs.deepseek.com/quick_start/pricing/",
     checkedAt: "2026-12-16",
-    pricingNote: "Peak rates; cache-hit pricing is not included.",
+    pricingNote: "Peak cache-miss input rate. Cache hits and off-peak rates are lower.",
   },
 
-  // Groq-hosted open-weight models
+  // Groq — hosted GPT-OSS models
   {
     provider: "Groq",
     model: "openai/gpt-oss-120b",
@@ -94,9 +117,25 @@ export const MODEL_PRICING: ModelCatalogEntry[] = [
     source: "https://console.groq.com/docs/models",
     checkedAt: "2026-12-16",
   },
+  // Google Gemini — standard paid-tier text pricing
+  {
+    provider: "Google Gemini",
+    model: "gemini-2.5-pro",
+    inputPricePerMillion: 1.25,
+    outputPricePerMillion: 10,
+    source: "https://ai.google.dev/gemini-api/docs/pricing",
+    checkedAt: "2026-12-16",
+    pricingNote: "Standard pricing for prompts up to 200K input tokens.",
+  },
+  {
+    provider: "Google Gemini",
+    model: "gemini-2.5-flash",
+    inputPricePerMillion: 0.30,
+    outputPricePerMillion: 2.50,
+    source: "https://ai.google.dev/gemini-api/docs/pricing",
+    checkedAt: "2026-12-16",
+  },
 ];
-
-// Find pricing using provider and model name.
 export function getModelPricing(
   provider: Provider,
   model: string
@@ -107,3 +146,5 @@ export function getModelPricing(
       entry.model.toLowerCase() === model.trim().toLowerCase()
   );
 }
+
+
