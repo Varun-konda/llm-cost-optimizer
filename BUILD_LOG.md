@@ -51,3 +51,23 @@
 - Implement plain-English workload extraction using an LLM.
 - Validate the extracted workload data.
 - Add a fallback when AI intake fails.
+
+
+## Day 3 — 2026-12-18
+
+**Hours worked:** Approximately 3 hours
+
+**Shipped today:**
+- Integrated Groq-powered plain-English workload extraction.
+- Added JSON Schema validation for AI-generated workload data.
+- Added frontend integration for AI extraction.
+- Added cost calculator tests.
+- Updated backend requirements and added `.env.example`.
+- Created ARCHITECTURE.md, TESTS.md, PROMPTS.md, MODEL_TIERS.md, and PRICING_SOURCES.md.
+- Added GitHub Actions CI workflow.
+
+**Learned:** How to integrate an LLM API with a Flask backend, validate structured AI output, and automate testing through GitHub Actions.
+
+**Stuck on:** Completing pricing verification and remaining assignment documentation.
+
+**Tomorrow:** Review optimization calculations, complete remaining documentation, and improve test coverage.

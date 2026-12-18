@@ -4,10 +4,15 @@ import type {
   WorkloadLine,
   Provider,
   QualityRequirement,
+  AiExtractedWorkload,
 } from "../types";
+
+import { extractWorkload } from "../services/intake";
 import { calculateMonthlyCost } from "../utils/costCalculator";
 import { getModelPricing, MODEL_PRICING } from "../utils/modelPricing";
 import { getModelRecommendations } from "../utils/recommendationEngine";
+
+
 
 const getDefaultModel = (provider: Provider): string =>
   MODEL_PRICING.find((item) => item.provider === provider)?.model ?? "";
@@ -77,12 +82,19 @@ function Workload() {
 
   const [errors, setErrors] = useState<string[]>([]);
   const [validated, setValidated] = useState(false);
+  const [description, setDescription] = useState("");
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiMessage, setAiMessage] = useState("");
+  const [inferredFields, setInferredFields] = useState<string[]>([]);
+  const [missingFields, setMissingFields] = useState<string[]>([]);
 
   useEffect(() => {
     localStorage.setItem("llm-workloads", JSON.stringify(workloads));
   }, [workloads]);
 
   const getWorkloadCost = (workload: WorkloadLine): number | null => {
+    if (missingFields.length > 0) return null;
+
     const pricing = getModelPricing(workload.provider, workload.model);
 
     if (!pricing) return null;
@@ -105,12 +117,32 @@ function Workload() {
     id: number,
     field: K,
     value: WorkloadLine[K]
-  ) => {
+    ) => {
     setWorkloads((previous) =>
       previous.map((item) =>
         item.id === id ? { ...item, [field]: value } : item
       )
     );
+
+    const missingFieldMap: Partial<Record<keyof WorkloadLine, string>> = {
+      provider: "provider",
+      model: "model",
+      requestsPerMonth: "requestsPerMonth",
+      avgInputTokens: "avgInputTokens",
+      avgOutputTokens: "avgOutputTokens",
+      taskType: "taskType",
+      qualityRequirement: "qualityRequirement",
+      repeatedPrefixShare: "repeatedPrefixShare",
+      requestsCanWait24h: "requestsCanWait24h",
+    };
+
+    const missingKey = missingFieldMap[field];
+
+    if (missingKey) {
+      setMissingFields((previous) =>
+        previous.filter((item) => item !== missingKey)
+      );
+    }
 
     setValidated(false);
   };
@@ -126,8 +158,145 @@ function Workload() {
       )
     );
 
+    setMissingFields((previous) =>
+      previous.filter(
+        (field) => field !== "provider" && field !== "model"
+      )
+    );
+
     setValidated(false);
   };
+
+
+  const handleAiExtraction = async () => {
+    if (!description.trim()) {
+      setAiMessage("Please describe your workload first.");
+      return;
+    }
+
+    setAiLoading(true);
+    setAiMessage("");
+    setInferredFields([]);
+    setMissingFields([]);
+
+    try {
+      const result: AiExtractedWorkload =
+        await extractWorkload(description);
+
+      const providers: Provider[] = [
+        "OpenAI",
+        "Anthropic",
+        "Google Gemini",
+        "Mistral",
+        "DeepSeek",
+        "Groq",
+      ];
+
+      const missing: string[] = [];
+
+      const validProvider =
+        result.provider && providers.includes(result.provider as Provider)
+          ? (result.provider as Provider)
+          : null;
+
+      if (!validProvider) missing.push("provider");
+
+      const selectedProvider = validProvider ?? workloads[0]?.provider ?? "OpenAI";
+
+      const matchingModel = result.model
+        ? MODEL_PRICING.find(
+            (item) =>
+              item.provider === selectedProvider &&
+              item.model.toLowerCase() === result.model?.trim().toLowerCase()
+          )
+        : undefined;
+
+      if (!matchingModel) missing.push("model");
+
+      if (result.requestsPerMonth === null) {
+        missing.push("requestsPerMonth");
+      }
+
+      if (result.avgInputTokens === null) {
+        missing.push("avgInputTokens");
+      }
+
+      if (result.avgOutputTokens === null) {
+        missing.push("avgOutputTokens");
+      }
+
+      if (result.taskType === null) missing.push("taskType");
+
+      if (result.qualityRequirement === null) {
+        missing.push("qualityRequirement");
+      }
+
+      if (result.repeatedPrefixPercentage === null) {
+        missing.push("repeatedPrefixShare");
+      }
+
+      if (result.shareCanWait24Hours === null) {
+        missing.push("requestsCanWait24h");
+      }
+
+      const monthlyRequests =
+        result.requestsPerMonth ?? workloads[0]?.requestsPerMonth ?? 10000;
+
+      const requestsCanWait =
+        result.shareCanWait24Hours !== null &&
+        result.requestsPerMonth !== null
+          ? Math.round(
+              (result.shareCanWait24Hours / 100) * monthlyRequests
+            )
+            : workloads[0]?.requestsCanWait24h ?? 0;
+
+      setWorkloads((previous) => {
+        const current = previous[0] ?? createWorkload(Date.now());
+
+        const updated: WorkloadLine = {
+          ...current,
+          provider: selectedProvider,
+          model: matchingModel?.model ?? current.model,
+          requestsPerMonth:
+            result.requestsPerMonth ?? current.requestsPerMonth,
+          avgInputTokens:
+            result.avgInputTokens ?? current.avgInputTokens,
+          avgOutputTokens:
+            result.avgOutputTokens ?? current.avgOutputTokens,
+          taskType: result.taskType ?? current.taskType,
+          qualityRequirement:
+            result.qualityRequirement ?? current.qualityRequirement,
+          repeatedPrefixShare:
+            result.repeatedPrefixPercentage ?? current.repeatedPrefixShare,
+          requestsCanWait24h: requestsCanWait,
+        };
+
+        return previous.length > 0
+          ? [updated, ...previous.slice(1)]
+          : [updated];
+      });
+
+      setInferredFields(result.inferredFields);
+      setMissingFields(missing);
+      setValidated(false);
+      setErrors([]);
+
+      setAiMessage(
+        missing.length > 0
+          ? "Extraction successful. Please review and complete the missing fields."
+          : "Workload extracted successfully. Please review the values."
+      );
+    } catch (error) {
+      setAiMessage(
+        error instanceof Error
+          ? `${error.message} You can continue using the manual form.`
+          : "AI extraction failed. You can continue using the manual form."
+      );
+    } finally {
+      setAiLoading(false);
+    }
+  };
+
 
   const addWorkload = () => {
     setWorkloads((previous) => [
@@ -227,6 +396,67 @@ function Workload() {
         <p className="mt-2 text-slate-400">
           Add all the LLM workloads you want to analyze.
         </p>
+
+
+        {/* AI Workload Description */}
+        <div className="mt-6 rounded-xl border border-blue-500/30 bg-slate-900 p-6">
+          <h2 className="text-xl font-semibold text-blue-300">
+            Describe Your Workload
+          </h2>
+
+          <p className="mt-2 text-sm text-slate-400">
+            Describe your AI usage in plain English. AI will extract the
+            workload details for you.
+          </p>
+
+          <textarea
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="Example: We use OpenAI GPT-4.1 for 10,000 chat requests per month. Each request uses 500 input tokens and 200 output tokens. We need high quality. 40% of prompts have repeated prefixes and 30% of requests can wait 24 hours."
+            rows={5}
+            className="mt-4 w-full rounded-lg border border-slate-700 bg-slate-800 p-3 text-white placeholder:text-slate-500"
+          />
+
+          <button
+            onClick={handleAiExtraction}
+            disabled={aiLoading}
+            className="mt-4 w-full rounded-lg bg-blue-600 py-3 font-semibold hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {aiLoading ? "Extracting Workload..." : "Extract with AI"}
+          </button>
+
+          {aiMessage && (
+            <p className="mt-4 text-sm text-blue-300">
+              {aiMessage}
+            </p>
+          )}
+
+          {inferredFields.length > 0 && (
+            <div className="mt-4 rounded-lg bg-amber-500/10 p-3">
+              <p className="font-semibold text-amber-300">
+                AI-inferred fields
+              </p>
+              <p className="mt-1 text-sm text-slate-300">
+                {inferredFields.join(", ")}
+              </p>
+            </div>
+          )}
+
+          {missingFields.length > 0 && (
+            <div className="mt-4 rounded-lg bg-amber-500/10 p-3">
+              <p className="font-semibold text-amber-300">
+                Fields requiring your attention
+              </p>
+              <p className="mt-1 text-sm text-slate-300">
+                {missingFields.join(", ")}
+              </p>
+              <p className="mt-2 text-xs text-slate-400">
+                Review these fields in the manual form below. Existing values
+                may be defaults, not AI-extracted information.
+              </p>
+            </div>
+          )}
+        </div>
 
         {workloads.map((workload, index) => {
           const availableModels = MODEL_PRICING.filter(

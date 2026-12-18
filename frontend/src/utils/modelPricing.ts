@@ -44,6 +44,19 @@ export const MODEL_PRICING: ModelCatalogEntry[] = [
     checkedAt: "2026-12-16",
   },
 
+
+
+  {
+    provider: "OpenAI",
+    model: "gpt-4.1",
+    inputPricePerMillion: 1.5,
+    outputPricePerMillion: 6,
+    source: "https://developers.openai.com/api/docs/pricing",
+    checkedAt: "2026-12-18",
+    pricingNote: "Deprecated. Scheduled to shut down on January 14, 2027. Consider migrating to gpt-6-luna.",
+  },
+
+
   // Anthropic — standard API pricing
   {
     provider: "Anthropic",
