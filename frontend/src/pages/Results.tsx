@@ -37,19 +37,22 @@ function Results() {
       ? calculateMonthlyCost(workload, pricing)
       : null;
 
-    const recommendation =
-      currentCost !== null
-        ? getModelRecommendations(workload).find(
-            (item) => item.estimatedSavings > 0
-          ) ?? null
-        : null;
+    const recommendations =
+        currentCost !== null
+            ? getModelRecommendations(workload)
+                .filter((item) => item.estimatedSavings > 0)
+                .slice(0, 3)
+            : [];
+
+    const recommendation = recommendations[0] ?? null;
 
     const optimizedCost =
-      recommendation?.monthlyCost ?? currentCost ?? 0;
+        recommendation?.monthlyCost ?? currentCost ?? 0;
 
     return {
       workload,
       currentCost,
+      recommendations,
       recommendation,
       optimizedCost,
     };
@@ -249,50 +252,76 @@ function Results() {
                       </p>
                     </div>
 
-                    {item.recommendation ? (
-                      <div className="sm:col-span-2 rounded-lg border border-green-500/30 bg-green-500/5 p-4">
+                    {item.recommendations.length > 0 ? (
+                        <div className="sm:col-span-2 space-y-4">
+                            <h3 className="text-lg font-semibold">
+                            Top 3 Cheaper Alternatives
+                            </h3>
 
-                        <p className="text-sm text-green-400">
-                          Recommended Alternative
-                        </p>
+                            {item.recommendations.map((recommendation, index) => (
+                            <div
+                                key={`${recommendation.provider}-${recommendation.model}`}
+                                className="rounded-lg border border-slate-700 bg-slate-800 p-5"
+                            >
+                                <div className="flex flex-wrap items-center justify-between gap-3">
+                                <div>
+                                    <p className="text-sm text-blue-400">
+                                    Alternative #{index + 1}
+                                    </p>
 
-                        <p className="mt-2 text-lg font-semibold">
-                          {item.recommendation.provider} ·{" "}
-                          {item.recommendation.model}
-                        </p>
+                                    <h4 className="mt-1 text-lg font-semibold">
+                                    {recommendation.provider} · {recommendation.model}
+                                    </h4>
+                                </div>
 
-                        <p className="mt-2 text-sm text-slate-400">
-                          {item.recommendation.qualityTier} quality tier
-                        </p>
+                                <span className="rounded-full bg-green-500/10 px-3 py-1 text-sm text-green-400">
+                                    {recommendation.qualityTier} quality
+                                </span>
+                                </div>
 
-                        <p className="mt-3 text-sm text-slate-300">
-                          {item.recommendation.reasoning}
-                        </p>
+                                <div className="mt-5 grid gap-4 sm:grid-cols-3">
+                                <div>
+                                    <p className="text-sm text-slate-400">
+                                    Monthly Cost
+                                    </p>
+                                    <p className="mt-1 font-semibold">
+                                    {formatUsd(recommendation.monthlyCost)}
+                                    </p>
+                                </div>
 
-                        <div className="mt-4 flex flex-wrap justify-between gap-3">
-                          <span className="font-semibold text-green-400">
-                            Save{" "}
-                            {formatUsd(
-                              item.recommendation.estimatedSavings
-                            )}{" "}
-                            / month
-                          </span>
+                                <div>
+                                    <p className="text-sm text-slate-400">
+                                    Monthly Savings
+                                    </p>
+                                    <p className="mt-1 font-semibold text-green-400">
+                                    {formatUsd(recommendation.estimatedSavings)}
+                                    </p>
+                                </div>
 
-                          <span className="font-semibold text-green-400">
-                            {item.recommendation.estimatedSavingsPercentage.toFixed(
-                              1
-                            )}% savings
-                          </span>
+                                <div>
+                                    <p className="text-sm text-slate-400">
+                                    Savings Percentage
+                                    </p>
+                                    <p className="mt-1 font-semibold text-green-400">
+                                    {recommendation.estimatedSavingsPercentage.toFixed(1)}%
+                                    </p>
+                                </div>
+                                </div>
+
+                                <p className="mt-4 text-sm leading-relaxed text-slate-400">
+                                {recommendation.reasoning}
+                                </p>
+                            </div>
+                            ))}
                         </div>
-                      </div>
-                    ) : (
-                      <div className="sm:col-span-2 rounded-lg bg-slate-800 p-4">
-                        <p className="text-sm text-slate-300">
-                          No cheaper compatible alternative was found.
-                          Your current model remains the recommended choice.
-                        </p>
-                      </div>
-                    )}
+                        ) : (
+                        <div className="sm:col-span-2 rounded-lg bg-slate-800 p-4">
+                            <p className="text-sm text-slate-300">
+                            No cheaper compatible alternative was found.
+                            Your current model remains the recommended choice.
+                            </p>
+                        </div>
+                        )}
 
                   </div>
                 )}
