@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import type {
+import { useNavigate } from "react-router-dom";import type {
   WorkloadLine,
   Provider,
   QualityRequirement,
@@ -55,6 +55,7 @@ function formatUsd(amount: number): string {
 }
 
 function Workload() {
+  const navigate = useNavigate();
   const [workloads, setWorkloads] = useState<WorkloadLine[]>(() => {
     const saved = localStorage.getItem("llm-workloads");
 
@@ -806,9 +807,22 @@ function Workload() {
         )}
 
         {validated && errors.length === 0 && (
-          <p className="mt-4 rounded-lg bg-green-500/10 p-4 text-green-400">
-            All workloads passed validation!
-          </p>
+          <div className="mt-4 rounded-lg border border-green-500/30 bg-green-500/10 p-5">
+            <p className="text-green-400">
+              All workloads passed validation!
+            </p>
+
+            <button
+              onClick={() =>
+                navigate("/results", {
+                  state: { workloads },
+                })
+              }
+              className="mt-4 rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-700"
+            >
+              View Results Dashboard →
+            </button>
+          </div>
         )}
 
         <div className="mt-6 rounded-xl border border-slate-800 bg-slate-900 p-5">

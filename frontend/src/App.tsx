@@ -1,6 +1,6 @@
-
 import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
 import Workload from "./pages/Workload";
+import Results from "./pages/Results";
 
 function Home() {
   return (
@@ -52,6 +52,7 @@ function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/workload" element={<Workload />} />
+        <Route path="/results" element={<Results />} />
       </Routes>
     </BrowserRouter>
   );
