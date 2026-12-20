@@ -16,3 +16,5 @@ dist/
 # Editor and OS
 .vscode/
 .DS_Store
+
+!.env.production
