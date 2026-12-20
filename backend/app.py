@@ -118,7 +118,18 @@ def save_workload():
                         requests_can_wait_24h
                     )
                     VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
-                    RETURNING id;
+                    ON CONFLICT (client_workload_id)
+                    DO UPDATE SET
+                    provider = EXCLUDED.provider,
+                    model = EXCLUDED.model,
+                    requests_per_month = EXCLUDED.requests_per_month,
+                    avg_input_tokens = EXCLUDED.avg_input_tokens,
+                    avg_output_tokens = EXCLUDED.avg_output_tokens,
+                    task_type = EXCLUDED.task_type,
+                    quality_requirement = EXCLUDED.quality_requirement,
+                    repeated_prefix_share = EXCLUDED.repeated_prefix_share,
+                    requests_can_wait_24h = EXCLUDED.requests_can_wait_24h
+RETURNING id;
                     """,
                     (
                         data["id"],
