@@ -225,10 +225,20 @@ def workload_intake():
         if not content:
             raise ValueError("AI returned an empty response.")
 
+
         extracted_data = json.loads(content)
 
-        is_valid, error_message = validate_workload(extracted_data)
+        # Convert boolean values to percentages.
+        if isinstance(extracted_data, dict):
+            wait_value = extracted_data.get("shareCanWait24Hours")
 
+            if isinstance(wait_value, bool):
+                extracted_data["shareCanWait24Hours"] = (
+                    100 if wait_value else 0
+                )
+
+        is_valid, error_message = validate_workload(extracted_data)
+       
         if not is_valid:
             return jsonify({
                 "status": "error",
