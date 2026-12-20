@@ -24,9 +24,9 @@ The application extracts workload information using Groq-powered AI, validates t
 
 | Layer | Technologies |
 |---|---|
-| Frontend | React, TypeScript, Vite |
+| Frontend | React, TypeScript, Vite, Vercel |
 | Styling | CSS |
-| Backend | Python, Flask |
+| Backend | Python, Flask, Render |
 | AI Integration | Groq API |
 | Database | PostgreSQL, Neon |
 | Database Driver | Psycopg |
@@ -195,11 +195,12 @@ Additional project documentation:
 
 ## Future Improvements
 
-- Deploy the frontend and backend.
-- Add user authentication and workload history.
-- Expand the supported model catalogue.
-- Add more detailed cost analytics and reporting.
+- Add user authentication and personalized workload history.
+- Expand the supported LLM model catalogue.
+- Add detailed cost analytics and downloadable reports.
 - Support additional LLM providers.
+- Introduce automated pricing updates.
+- Improve recommendation accuracy with more workload-specific evaluation metrics.
 
 ## Author
 
@@ -208,3 +209,26 @@ Additional project documentation:
 GitHub: [Varun-konda](https://github.com/Varun-konda)
 
 Project Repository: [LLM Cost Optimizer](https://github.com/Varun-konda/llm-cost-optimizer)
+
+
+## Live Demo
+
+**Frontend:** https://llm-cost-optimizer-teal.vercel.app/
+
+**Backend Health Check:** https://llm-cost-optimizer-backend.onrender.com/api/health
+
+The application is deployed using Vercel (frontend), Render (backend), and Neon PostgreSQL (database).
+
+## Application Screenshots
+
+### Dashboard
+![Dashboard](screenshots/dashboard.jpg)
+
+### AI-Powered Workload Extraction
+![AI Workload Extraction](screenshots/ai-workload-extraction.jpeg)
+
+### Workload Management
+![Workload Management](screenshots/workload-management.jpeg)
+
+### Cost Analysis and Model Recommendations
+![Results](screenshots/results.jpeg)
