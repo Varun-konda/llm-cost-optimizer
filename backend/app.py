@@ -24,7 +24,17 @@ client = (
 
 app = Flask(__name__)
 
-CORS(app, resources={r"/api/*": {"origins": "http://localhost:5173"}})
+CORS(
+    app,
+    resources={
+        r"/api/*": {
+            "origins": [
+                "http://localhost:5173",
+                "https://llm-cost-optimizer-teal.vercel.app"
+            ]
+        }
+    }
+)
 
 
 @app.route("/api/health", methods=["GET"])
