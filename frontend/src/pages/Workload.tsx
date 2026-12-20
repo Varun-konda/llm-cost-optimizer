@@ -8,6 +8,7 @@ import { useNavigate } from "react-router-dom";import type {
 } from "../types";
 
 import { extractWorkload } from "../services/intake";
+import { saveWorkload } from "../services/workloads";
 import { calculateMonthlyCost } from "../utils/costCalculator";
 import { getModelPricing, MODEL_PRICING } from "../utils/modelPricing";
 import { getModelRecommendations } from "../utils/recommendationEngine";
@@ -83,11 +84,36 @@ function Workload() {
 
   const [errors, setErrors] = useState<string[]>([]);
   const [validated, setValidated] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveMessage, setSaveMessage] = useState("");
   const [description, setDescription] = useState("");
   const [aiLoading, setAiLoading] = useState(false);
   const [aiMessage, setAiMessage] = useState("");
   const [inferredFields, setInferredFields] = useState<string[]>([]);
   const [missingFields, setMissingFields] = useState<string[]>([]);
+
+  const handleViewResults = async () => {
+    setSaving(true);
+    setSaveMessage("");
+
+    try {
+      for (const workload of workloads) {
+        await saveWorkload(workload);
+      }
+
+      navigate("/results", {
+        state: { workloads },
+      });
+    } catch (error) {
+      setSaveMessage(
+        error instanceof Error
+          ? error.message
+          : "Failed to save workloads. Please try again."
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
 
   useEffect(() => {
     localStorage.setItem("llm-workloads", JSON.stringify(workloads));
@@ -813,15 +839,19 @@ function Workload() {
             </p>
 
             <button
-              onClick={() =>
-                navigate("/results", {
-                  state: { workloads },
-                })
-              }
-              className="mt-4 rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-700"
+              onClick={handleViewResults}
+              disabled={saving}
+              className="mt-4 rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              View Results Dashboard →
+              {saving ? "Saving Workloads..." : "View Results Dashboard →"}
             </button>
+
+            {saveMessage && (
+              <p className="mt-3 text-sm text-red-400">
+                {saveMessage}
+              </p>
+            )}
+
           </div>
         )}
 
