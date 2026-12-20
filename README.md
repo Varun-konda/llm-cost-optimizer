@@ -222,13 +222,13 @@ The application is deployed using Vercel (frontend), Render (backend), and Neon 
 ## Application Screenshots
 
 ### Dashboard
-![Dashboard](screenshots/dashboard.jpg)
+![Dashboard](./screenshots/Dashboard.jpg)
 
 ### AI-Powered Workload Extraction
-![AI Workload Extraction](screenshots/ai-workload-extraction.jpeg)
+![AI Workload Extraction](./screenshots/AI%20Workload%20Extraction.jpeg)
 
 ### Workload Management
-![Workload Management](screenshots/workload-management.jpeg)
+![Workload Management](./screenshots/Workload%20Management.jpeg)
 
 ### Cost Analysis and Model Recommendations
-![Results](screenshots/results.jpeg)
+![Results](./screenshots/Results.jpeg)
