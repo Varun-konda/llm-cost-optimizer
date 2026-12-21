@@ -61,3 +61,49 @@ The Groq API key is stored in a backend environment variable and is never expose
 ## Testing
 
 The project includes frontend unit tests for cost calculations and model recommendations, along with backend tests for workload schema validation.
+
+## Database
+
+The application uses Neon PostgreSQL to persist workload information. The Flask backend communicates with the database, keeping database credentials on the server side rather than exposing them to the frontend.
+
+## System Architecture Diagram
+
+```mermaid
+flowchart TD
+    A[User] --> B[React + TypeScript Frontend]
+    B -->|Manual workload| C[Cost Calculator]
+    B -->|Plain-English description| D[Flask Backend]
+    D --> E[Groq API]
+    E --> D
+    D --> F[JSON Schema Validation]
+    F --> B
+    B --> C
+    C --> G[Recommendation Engine]
+    B -->|Save workload| D
+    D --> H[(Neon PostgreSQL)]
+    G --> I[Results and Cost Comparison]
+```
+
+## LLM Cost and Latency Management
+
+The application uses Groq only for plain-English workload extraction. Cost calculations and model recommendations run locally in deterministic application code, avoiding unnecessary LLM calls.
+
+The extraction workflow uses structured prompts and JSON Schema validation to ensure that AI-generated data matches the expected workload structure. Manual workload entry provides an alternative when AI extraction is unavailable.
+
+The Groq API key is stored as a backend environment variable. Additional production safeguards, such as request rate limiting, strict input-length limits, a daily API spending cap, and extraction timeouts, should be enforced at the backend before expanding usage. These controls must not be considered implemented unless they are present and verified in the code.
+
+## Scaling to 10,000 Reports per Day
+
+The current application uses a Flask backend and Neon PostgreSQL. To support approximately 10,000 reports per day, the following improvements would be considered:
+
+- Run multiple stateless Flask application instances behind a load balancer.
+- Use connection pooling to manage PostgreSQL connections efficiently.
+- Add database indexes for frequently queried workload and report fields.
+- Cache reusable model-pricing information to reduce repeated lookups.
+- Move non-urgent tasks, such as report generation or email delivery, to a background job queue.
+- Add monitoring for API response times, database performance, errors, and LLM usage.
+- Apply rate limits and daily spending limits to protect external API usage.
+
+The cost calculation engine is deterministic and does not require an LLM call for every report. This helps keep report generation efficient as traffic increases.
+
+This scaling plan describes future improvements rather than the current deployment configuration.

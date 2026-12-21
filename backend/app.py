@@ -10,6 +10,8 @@ import psycopg
 
 from prompts import SYSTEM_PROMPT
 from schema import validate_workload
+from flask_limiter import Limiter
+from flask_limiter.util import get_remote_address
 
 
 load_dotenv()
@@ -23,6 +25,51 @@ client = (
 )
 
 app = Flask(__name__)
+limiter = Limiter(
+    get_remote_address,
+    app=app,
+    storage_uri="memory://"
+)
+MAX_DESCRIPTION_LENGTH = 4000
+MAX_COMPLETION_TOKENS = 1024
+
+DAILY_LLM_BUDGET_USD = 5.00
+RESERVED_COST_PER_REQUEST_USD = 0.0015
+
+
+def reserve_daily_llm_budget():
+    """Atomically reserve estimated LLM spending in PostgreSQL."""
+
+    with psycopg.connect(os.getenv("DATABASE_URL"), connect_timeout=10) as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                INSERT INTO llm_daily_usage (
+                    usage_date,
+                    reserved_usd,
+                    request_count
+                )
+                VALUES (CURRENT_DATE, %s, 1)
+
+                ON CONFLICT (usage_date)
+                DO UPDATE SET
+                    reserved_usd =
+                        llm_daily_usage.reserved_usd + EXCLUDED.reserved_usd,
+                    request_count =
+                        llm_daily_usage.request_count + 1
+
+                WHERE llm_daily_usage.reserved_usd
+                    + EXCLUDED.reserved_usd <= %s
+
+                RETURNING reserved_usd;
+                """,
+                (
+                    RESERVED_COST_PER_REQUEST_USD,
+                    DAILY_LLM_BUDGET_USD
+                )
+            )
+
+            return cursor.fetchone() is not None
 
 CORS(
     app,
@@ -172,6 +219,7 @@ RETURNING id;
         }), 500
 
 @app.route("/api/intake", methods=["POST"])
+@limiter.limit("5 per minute")
 def workload_intake():
     data = request.get_json(silent=True)
 
@@ -197,6 +245,12 @@ def workload_intake():
             "message": "Workload description cannot be empty."
         }), 400
 
+    if len(description) > MAX_DESCRIPTION_LENGTH:
+        return jsonify({
+            "status": "error",
+            "message": f"Description must not exceed {MAX_DESCRIPTION_LENGTH} characters."
+        }), 413
+
     if not client:
         return jsonify({
             "status": "error",
@@ -204,7 +258,25 @@ def workload_intake():
         }), 503
 
     try:
+        budget_available = reserve_daily_llm_budget()
+
+        if not budget_available:
+            return jsonify({
+                "status": "error",
+                "message": "Daily AI usage budget reached. Please try again tomorrow or use manual entry."
+            }), 429
+
+    except Exception:
+            app.logger.exception("Daily LLM budget reservation failed.")
+
+            return jsonify({
+                "status": "error",
+                "message": "AI usage limit could not be verified. Please try manual entry."
+            }), 503
+
+    try:
         completion = client.chat.completions.create(
+            max_completion_tokens=MAX_COMPLETION_TOKENS,
             model="openai/gpt-oss-20b",
             messages=[
                 {
