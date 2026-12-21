@@ -56,4 +56,24 @@ describe("Recommendation Engine", () => {
     const recommendations = getModelRecommendations(createTestWorkload("low"));
     expect(recommendations.every(model => model.estimatedSavings >= 0)).toBe(true);
   });
+
+
+  it("calculates estimated savings exactly once against the current model", () => {
+    const workload = createTestWorkload("low");
+    const recommendations = getModelRecommendations(workload);
+
+    const currentMonthlyCost = 30;
+
+    for (const recommendation of recommendations) {
+      expect(recommendation.estimatedSavings).toBe(
+        Math.max(0, currentMonthlyCost - recommendation.monthlyCost)
+      );
+
+      expect(recommendation.estimatedSavingsPercentage).toBeCloseTo(
+        (recommendation.estimatedSavings / currentMonthlyCost) * 100
+      );
+    }
+  });
+
 });
+

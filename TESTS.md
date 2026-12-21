@@ -77,5 +77,6 @@ python -m pytest tests -v
 ## Limitations
 
 - Automated tests cover core cost calculations, recommendation behavior, and backend schema validation.
-- Integration tests for the complete frontend-to-backend AI extraction flow are not yet included.
-- Savings calculations across multiple optimization strategies require additional double-counting tests.
+- The backend schema tests validate structured workload data used by the AI intake endpoint, but do not call the live Groq API.
+- The recommendation engine calculates savings from model-price differences. Caching and batch-processing discounts are not currently applied as separate optimization levers.
+- Integration tests for the complete frontend-to-backend AI extraction flow are not included.
