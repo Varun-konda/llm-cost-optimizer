@@ -71,3 +71,79 @@
 **Stuck on:** Completing pricing verification and remaining assignment documentation.
 
 **Tomorrow:** Review optimization calculations, complete remaining documentation, and improve test coverage.
+
+## Day 4 — 2026-12-19
+
+**Hours worked:** Approximately 2 hours
+
+**Shipped today:**
+- Improved the workload management and results experience.
+- Integrated Groq-powered workload extraction with the frontend.
+- Worked on model selection and workload recommendation behavior.
+- Connected the application to the deployed backend and database.
+- Fixed frontend and backend integration issues.
+
+**Learned:**
+- How frontend components interact with backend API responses.
+- How to debug API integration and deployment issues.
+- How model recommendations can be presented based on workload requirements.
+
+**Stuck on:**
+- Resolving deployment and database connectivity issues.
+- Handling inconsistencies in AI-extracted workload fields.
+
+**Tomorrow:**
+- Improve the dashboard and results experience.
+- Verify deployment behavior.
+- Complete screenshots and documentation.
+
+## Day 5 — 2026-12-20
+
+**Hours worked:** Approximately 1.5 hours
+
+**Shipped today:**
+- Improved the dashboard and results page.
+- Fixed GitHub README screenshot paths.
+- Verified screenshots render correctly in the repository.
+- Worked on frontend production build and deployment configuration.
+- Reviewed project documentation and automated checks.
+
+**Learned:**
+- How Vercel handles frontend deployment and routing.
+- How to troubleshoot static asset paths in GitHub.
+- How production builds help identify frontend issues.
+
+**Stuck on:**
+- Resolving deployment and configuration issues.
+- Verifying that all documentation and project assets were correct.
+
+**Tomorrow:**
+- Record and add the project demo video.
+- Complete final documentation checks.
+- Improve automated test coverage and verify CI.
+
+## Day 6 — 2026-12-21
+
+**Hours worked:** Approximately 1.5 hours
+
+**Shipped today:**
+- Recorded and uploaded the project demonstration video.
+- Added the demo video link to README.md.
+- Improved recommendation engine test coverage with an additional savings calculation test.
+- Updated TESTS.md with the verified test coverage and limitations.
+- Ran frontend tests: 13 passed.
+- Ran backend tests: 5 passed.
+- Committed and pushed the final testing updates.
+- Verified that GitHub Actions CI completed successfully.
+
+**Learned:**
+- How to verify savings calculations with unit tests.
+- How to document test coverage and known limitations accurately.
+- How GitHub Actions validates changes after pushing commits.
+
+**Stuck on:**
+- Correcting an expected savings value in the new recommendation test.
+- Ensuring test documentation accurately reflected the implementation.
+
+**Tomorrow:**
+- Final review of assignment requirements and project submission.

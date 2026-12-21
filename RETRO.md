@@ -32,24 +32,22 @@ This taught me that a good prompt alone is not enough to make an LLM-powered fea
 
 ## 4. How did you use AI coding tools? Give one example of an error you caught.
 
-I used ChatGPT throughout the assignment for learning concepts, implementing features, and debugging problems. It helped me understand unfamiliar parts of the technology stack, work through implementation challenges, and investigate errors encountered during development.
+I used ChatGPT throughout the assignment for learning concepts, implementing features, debugging problems, and understanding unfamiliar parts of the technology stack. It helped me work through frontend and backend integration, deployment configuration, AI workload extraction, and automated testing.
 
-I used it as a development assistant rather than relying on it as a replacement for understanding the code. I reviewed the suggested solutions, applied them to my project, and tested the resulting behaviour.
+I treated ChatGPT as a development assistant rather than relying on it as a replacement for understanding the code. I reviewed suggested changes, applied them to the project, and tested the resulting behaviour.
 
-I do not recall a specific instance where ChatGPT gave me an incorrect suggestion that I identified and corrected. I do not want to invent an example just to fill this section.
+One example of an error I caught occurred while adding a recommendation engine test for estimated savings. The initial suggested expected monthly cost was incorrect. When I ran the Vitest suite, the new test failed because the actual savings did not match the expected value. Instead of assuming the implementation was wrong, I checked the workload token counts and model pricing. I found that the correct current monthly cost was $30, not $26, and corrected the test. The test suite then passed.
 
-One important practice I followed was manually testing every feature after implementation. I also used automated tests for parts of the application, particularly the cost calculation and validation logic. This helped me verify the actual behaviour of the application rather than assuming that generated code was correct.
-
-Using ChatGPT made it easier to work through unfamiliar problems, but testing and verifying the implementation remained part of my responsibility.
+This experience reminded me that AI-generated suggestions can contain calculation mistakes, even when the overall approach is reasonable. Running tests, checking calculations independently, and understanding the code are essential. I learned that AI tools can speed up development, but the developer remains responsible for verifying correctness.
 
 ## 5. Self-assessment
 
-**Discipline — 5/5:** I worked on the project across multiple days, maintained Git commits throughout development, and kept track of my progress through the build log. I continued working through deployment and integration issues rather than stopping when the initial implementation was complete.
+**Discipline — 5/5:** I worked on the project across multiple days and maintained Git commits throughout development. I also tracked my progress through the build log and continued working through deployment and integration issues instead of stopping after the initial implementation. I completed the major development tasks, documentation, automated tests, and deployment verification within the assignment period. One area I want to improve is estimating development time more accurately, especially when working with unfamiliar technologies.
 
-**Code quality — 4/5:** I used React with TypeScript, separated frontend and backend responsibilities, implemented validation, and added automated tests. I believe the code is reasonably organized, although there is still room for improvement in maintainability and optimization.
+**Code quality — 4/5:** I used React with TypeScript for the frontend and Flask for the backend. I separated frontend and backend responsibilities, used structured data types, implemented workload validation, and added automated tests for cost calculations, recommendations, and backend schema validation. I also maintained environment-based configuration for deployment. However, there is still room to improve test coverage, error handling, and the maintainability of some components.
 
-**Design — 5/5:** I am satisfied with the application's visual presentation and usability. I focused on making the workload input, dashboard, and results understandable and easy to navigate.
+**Design — 5/5:** I focused on making the application visually understandable and easy to navigate. The workload input form, dashboard, workload management, and results pages were designed to help users understand their AI spending without requiring detailed technical knowledge. I also added visual cost comparisons and model recommendations. In future versions, I would like to improve accessibility and test the interface with more users.
 
-**Problem-solving — 4/5:** I worked through practical issues involving frontend/backend communication, CORS, deployment routing, database connectivity, and incomplete AI responses. These challenges improved my ability to investigate and resolve problems systematically.
+**Problem-solving — 4/5:** I resolved several practical issues involving frontend/backend communication, CORS restrictions, deployment routing, database connectivity, and incomplete AI-generated responses. I learned to investigate problems systematically, inspect logs, test individual components, and verify fixes in the deployed application. I still need more experience debugging complex production issues independently.
 
-**Product thinking — 4/5:** I considered the application's purpose beyond simply implementing screens. The project helps users understand potential LLM costs and compare model choices. I also considered input validation, manual fallback, and the importance of presenting useful cost information. I would like to improve further by validating the product with more real users.
+**Product thinking — 4/5:** I considered the problem the application was solving rather than focusing only on implementing screens. The goal was to help users estimate LLM costs and identify potentially cheaper models that satisfy their quality requirements. I also included AI-assisted workload intake, manual correction, validation, and cost comparisons. However, I have not yet completed the required real-user validation conversations. Gathering feedback from people who pay for LLM APIs would help me validate assumptions and prioritize future improvements.
