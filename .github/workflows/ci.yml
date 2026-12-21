@@ -36,6 +36,12 @@ jobs:
       - name: Build frontend
         run: npm run build
 
+      - name: Run lint
+        run: npm run lint
+
+      - name: Run TypeScript type-check
+        run: npm run typecheck
+
   backend:
     name: Backend Tests
     runs-on: ubuntu-latest
