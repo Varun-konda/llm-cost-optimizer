@@ -33,6 +33,14 @@ The application extracts workload information using Groq-powered AI, validates t
 | Data Validation | JSON Schema |
 | Version Control | Git, GitHub |
 
+## Key Technical Decisions
+
+1. **React with TypeScript:** Chosen to build a component-based frontend with stronger type safety and easier maintenance.
+2. **Flask Backend:** Chosen because it provides a lightweight Python API layer for workload processing and AI integration.
+3. **Groq for AI Extraction:** Used to convert natural-language workload descriptions into structured data.
+4. **JSON Schema Validation:** Added to validate AI-generated output and prevent incomplete or invalid workload data from reaching the cost engine.
+5. **Neon PostgreSQL:** Chosen as a hosted relational database to persist workload records and support reliable data operations.
+
 ## Project Structure
 
 ```text
@@ -108,7 +116,7 @@ Replace the placeholder values with your actual credentials.
 Start the Flask backend:
 
 ```bash
-python app.py
+venv\Scripts\python.exe app.py
 ```
 
 The backend runs locally at:
@@ -218,6 +226,10 @@ Project Repository: [LLM Cost Optimizer](https://github.com/Varun-konda/llm-cost
 **Backend Health Check:** https://llm-cost-optimizer-backend.onrender.com/api/health
 
 The application is deployed using Vercel (frontend), Render (backend), and Neon PostgreSQL (database).
+
+## Demo Video
+
+[Watch the LLM Cost Optimizer Demo](https://drive.google.com/file/d/1iMNQrJQwcHJdhK3w5EVKIIZa_XOgUPYq/view?usp=sharing)
 
 ## Application Screenshots
 
